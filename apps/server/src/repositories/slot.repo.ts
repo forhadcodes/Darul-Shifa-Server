@@ -61,3 +61,27 @@ export async function listAvailableSlotsByDoctor(doctorId: ObjectId): Promise<Sl
     .sort({ date: 1, startTime: 1 })
     .toArray();
 }
+
+/** Atomic hold — only one patient can win an available slot. */
+export async function holdSlot(slotId: ObjectId, minutes = 10): Promise<SlotDoc | null> {
+  const holdUntil = new Date(Date.now() + minutes * 60_000);
+  return collections.slots().findOneAndUpdate(
+    { _id: slotId, status: 'available' },
+    { $set: { status: 'held', holdUntil, updatedAt: new Date() } },
+    { returnDocument: 'after' },
+  );
+}
+
+export async function releaseSlot(slotId: ObjectId): Promise<void> {
+  await collections.slots().updateOne(
+    { _id: slotId, status: 'held' },
+    { $set: { status: 'available', updatedAt: new Date() }, $unset: { holdUntil: '' } },
+  );
+}
+
+export async function markSlotBooked(slotId: ObjectId): Promise<void> {
+  await collections.slots().updateOne(
+    { _id: slotId },
+    { $set: { status: 'booked', updatedAt: new Date() }, $unset: { holdUntil: '' } },
+  );
+}

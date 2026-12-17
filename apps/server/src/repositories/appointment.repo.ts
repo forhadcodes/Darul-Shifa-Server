@@ -1,0 +1,94 @@
+import { type Filter, ObjectId } from 'mongodb';
+import { collections } from '../db/collections.ts';
+import type { AppointmentDoc, UserDoc } from '../types/index.ts';
+
+const ACTIVE_STATUSES = ['Pending', 'Confirmed', 'In-Progress'] as const;
+
+export type AppointmentWithPerson = AppointmentDoc & {
+  doctor?: Partial<UserDoc> | null;
+  patient?: Partial<UserDoc> | null;
+};
+
+export async function findActiveBySlot(slotId: ObjectId): Promise<AppointmentDoc | null> {
+  return collections.appointments().findOne({
+    slotId,
+    status: { $in: [...ACTIVE_STATUSES] },
+  } as Filter<AppointmentDoc>);
+}
+
+export async function findConfirmedForDoctorDate(
+  doctorId: ObjectId,
+  date: string,
+  slotId: ObjectId,
+): Promise<AppointmentDoc | null> {
+  return collections.appointments().findOne({
+    doctorId,
+    date,
+    slotId,
+    status: 'Confirmed',
+  } as Filter<AppointmentDoc>);
+}
+
+export async function insertAppointment(appointment: AppointmentDoc): Promise<AppointmentDoc> {
+  await collections.appointments().insertOne(appointment);
+  return appointment;
+}
+
+export async function findAppointmentById(id: ObjectId): Promise<AppointmentDoc | null> {
+  return collections.appointments().findOne({ _id: id });
+}
+
+export async function cancelPendingAppointment(
+  id: ObjectId,
+  patientId: ObjectId,
+): Promise<AppointmentDoc | null> {
+  return collections.appointments().findOneAndUpdate(
+    { _id: id, patientId, status: 'Pending' },
+    { $set: { status: 'Cancelled', updatedAt: new Date() } },
+    { returnDocument: 'after' },
+  );
+}
+
+const PERSON_FIELDS = {
+  name: 1,
+  image: 1,
+  avatar: 1,
+  registrationNumber: 1,
+  clinicAffiliation: 1,
+  department: 1,
+  rating: 1,
+  email: 1,
+};
+
+async function attachPeople(
+  appointments: AppointmentDoc[],
+  field: 'doctorId' | 'patientId',
+  output: 'doctor' | 'patient',
+): Promise<AppointmentWithPerson[]> {
+  const ids = [...new Set(appointments.map((a) => a[field].toHexString()))].map((id) => new ObjectId(id));
+  const people = await collections.users().find({ _id: { $in: ids } }, { projection: PERSON_FIELDS }).toArray();
+  const byId = new Map(people.map((p) => [p._id?.toHexString(), p]));
+
+  return appointments.map((appointment) => ({
+    ...appointment,
+    [output]: byId.get(appointment[field].toHexString()) ?? null,
+  }));
+}
+
+export async function listForPatient(patientId: ObjectId): Promise<AppointmentWithPerson[]> {
+  const appointments = await collections
+    .appointments()
+    .find({ patientId })
+    .sort({ createdAt: -1 })
+    .toArray();
+  return attachPeople(appointments, 'doctorId', 'doctor');
+}
+
+export async function listForDoctor(doctorId: ObjectId): Promise<AppointmentWithPerson[]> {
+  const appointments = await collections
+    .appointments()
+    .find({ doctorId })
+    .sort({ date: 1, timeSlot: 1 })
+    .toArray();
+  return attachPeople(appointments, 'patientId', 'patient');
+}

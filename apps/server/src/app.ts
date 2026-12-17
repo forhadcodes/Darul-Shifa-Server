@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import { getDb } from './config/db.ts';
 import { env } from './config/env.ts';
 import { errorHandler, notFound } from './middleware/error.ts';
+import { appointmentsRouter } from './routes/appointments.routes.ts';
 import { authCheckRouter } from './routes/authCheck.routes.ts';
 import { doctorsRouter } from './routes/doctors.routes.ts';
 import { slotsRouter } from './routes/slots.routes.ts';
@@ -41,6 +42,7 @@ app.get('/api/health', async (_req, res) => {
 app.use(authCheckRouter);
 app.use(doctorsRouter);
 app.use(slotsRouter);
+app.use(appointmentsRouter);
 
 app.use(notFound);
 app.use(errorHandler);
