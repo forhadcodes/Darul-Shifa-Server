@@ -8,6 +8,7 @@ import { errorHandler, notFound } from './middleware/error.ts';
 import { appointmentsRouter } from './routes/appointments.routes.ts';
 import { authCheckRouter } from './routes/authCheck.routes.ts';
 import { doctorsRouter } from './routes/doctors.routes.ts';
+import { operatorRouter } from './routes/operator.routes.ts';
 import { slotsRouter } from './routes/slots.routes.ts';
 
 export const app = express();
@@ -43,6 +44,7 @@ app.use(authCheckRouter);
 app.use(doctorsRouter);
 app.use(slotsRouter);
 app.use(appointmentsRouter);
+app.use(operatorRouter);
 
 app.use(notFound);
 app.use(errorHandler);

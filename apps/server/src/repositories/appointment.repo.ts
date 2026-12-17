@@ -92,3 +92,42 @@ export async function listForDoctor(doctorId: ObjectId): Promise<AppointmentWith
     .toArray();
   return attachPeople(appointments, 'patientId', 'patient');
 }
+
+export async function updateAppointmentStatus(
+  id: ObjectId,
+  doctorId: ObjectId,
+  status: 'Confirmed' | 'In-Progress' | 'Completed',
+): Promise<AppointmentDoc | null> {
+  return collections.appointments().findOneAndUpdate(
+    { _id: id, doctorId },
+    { $set: { status, updatedAt: new Date() } },
+    { returnDocument: 'after' },
+  );
+}
+
+export async function updateAppointmentAttendance(
+  id: ObjectId,
+  doctorId: ObjectId,
+  attendance: 'Present' | 'No-Show',
+): Promise<AppointmentDoc | null> {
+  return collections.appointments().findOneAndUpdate(
+    { _id: id, doctorId },
+    { $set: { attendance, updatedAt: new Date() } },
+    { returnDocument: 'after' },
+  );
+}
+
+export async function updateAppointmentPrescription(
+  id: ObjectId,
+  doctorId: ObjectId,
+  prescription: string,
+  consultationNotes?: string,
+): Promise<AppointmentDoc | null> {
+  const changes: Partial<AppointmentDoc> = { prescription, updatedAt: new Date() };
+  if (consultationNotes !== undefined) changes.consultationNotes = consultationNotes;
+  return collections.appointments().findOneAndUpdate(
+    { _id: id, doctorId },
+    { $set: changes },
+    { returnDocument: 'after' },
+  );
+}

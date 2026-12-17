@@ -8,3 +8,16 @@ export const createAppointmentSchema = z.object({
 });
 
 export const appointmentIdParam = z.object({ id: objectId });
+
+export const statusUpdateSchema = z.object({
+  status: z.enum(['Confirmed', 'In-Progress', 'Completed']),
+});
+
+export const attendanceUpdateSchema = z.object({
+  attendance: z.enum(['Present', 'No-Show']),
+});
+
+export const prescriptionUpdateSchema = z.object({
+  prescription: z.string().trim().min(1).max(5000),
+  consultationNotes: z.string().trim().max(5000).optional(),
+});
