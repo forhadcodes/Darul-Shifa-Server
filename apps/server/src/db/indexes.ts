@@ -26,7 +26,7 @@ export async function createIndexes(): Promise<void> {
       {
         name: 'uniq_active_slot_time',
         unique: true,
-        partialFilterExpression: { status: { $ne: 'booked' } },
+        partialFilterExpression: { status: { $in: ['available', 'held'] } },
       },
     ),
     collections.slots().createIndex({ doctorId: 1, status: 1, date: 1 }, { name: 'doctor_status_date' }),
