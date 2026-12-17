@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import { getDb } from './config/db.ts';
 import { env } from './config/env.ts';
 import { errorHandler, notFound } from './middleware/error.ts';
+import { analyticsRouter } from './routes/analytics.routes.ts';
 import { appointmentsRouter } from './routes/appointments.routes.ts';
 import { authCheckRouter } from './routes/authCheck.routes.ts';
 import { doctorsRouter } from './routes/doctors.routes.ts';
@@ -48,6 +49,7 @@ app.use(slotsRouter);
 app.use(appointmentsRouter);
 app.use(operatorRouter);
 app.use(paymentsRouter);
+app.use(analyticsRouter);
 
 app.use(notFound);
 app.use(errorHandler);
