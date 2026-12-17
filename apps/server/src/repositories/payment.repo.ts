@@ -53,3 +53,24 @@ export async function markPaymentCancelledBySession(sessionId: string): Promise<
     { returnDocument: 'after' },
   );
 }
+
+export async function listAllTransactionsForAdmin() {
+  const payments = await collections.payments().find({}).sort({ createdAt: -1 }).toArray();
+  const userIds = [
+    ...new Set(payments.flatMap((p) => [p.patientId.toHexString(), p.doctorId.toHexString()])),
+  ].map((id) => new ObjectId(id));
+
+  const users = userIds.length
+    ? await collections
+        .users()
+        .find({ _id: { $in: userIds } }, { projection: { name: 1, email: 1, registrationNumber: 1 } })
+        .toArray()
+    : [];
+  const byId = new Map(users.map((u) => [u._id?.toHexString(), u]));
+
+  return payments.map((payment) => ({
+    ...payment,
+    patient: byId.get(payment.patientId.toHexString()) ?? null,
+    doctor: byId.get(payment.doctorId.toHexString()) ?? null,
+  }));
+}

@@ -150,3 +150,24 @@ export async function updateAppointmentPaymentStatus(
     { returnDocument: 'after' },
   );
 }
+
+export async function listCompletedByPatientAndDoctor(
+  patientId: ObjectId,
+  doctorId: ObjectId,
+): Promise<AppointmentDoc[]> {
+  return collections
+    .appointments()
+    .find({ patientId, doctorId, status: 'Completed' })
+    .sort({ createdAt: -1 })
+    .toArray();
+}
+
+export async function listAllBookingsForAdmin(): Promise<AppointmentWithPerson[]> {
+  const appointments = await collections.appointments().find({}).sort({ createdAt: -1 }).toArray();
+  const withPatients = await attachPeople(appointments, 'patientId', 'patient');
+  const withDoctors = await attachPeople(appointments, 'doctorId', 'doctor');
+  return withPatients.map((item, idx) => ({
+    ...item,
+    doctor: withDoctors[idx]?.doctor ?? null,
+  }));
+}
