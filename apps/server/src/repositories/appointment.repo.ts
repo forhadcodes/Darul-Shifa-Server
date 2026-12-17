@@ -131,3 +131,22 @@ export async function updateAppointmentPrescription(
     { returnDocument: 'after' },
   );
 }
+
+export async function confirmPaidAppointment(id: ObjectId): Promise<AppointmentDoc | null> {
+  return collections.appointments().findOneAndUpdate(
+    { _id: id },
+    { $set: { status: 'Confirmed', paymentStatus: 'Paid', updatedAt: new Date() } },
+    { returnDocument: 'after' },
+  );
+}
+
+export async function updateAppointmentPaymentStatus(
+  id: ObjectId,
+  paymentStatus: 'Failed' | 'Cancelled',
+): Promise<AppointmentDoc | null> {
+  return collections.appointments().findOneAndUpdate(
+    { _id: id, paymentStatus: { $ne: 'Paid' } },
+    { $set: { paymentStatus, updatedAt: new Date() } },
+    { returnDocument: 'after' },
+  );
+}

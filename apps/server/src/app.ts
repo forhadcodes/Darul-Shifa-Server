@@ -9,12 +9,14 @@ import { appointmentsRouter } from './routes/appointments.routes.ts';
 import { authCheckRouter } from './routes/authCheck.routes.ts';
 import { doctorsRouter } from './routes/doctors.routes.ts';
 import { operatorRouter } from './routes/operator.routes.ts';
+import { paymentsRouter, paymentsWebhookRouter } from './routes/payments.routes.ts';
 import { slotsRouter } from './routes/slots.routes.ts';
 
 export const app = express();
 
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+app.use(paymentsWebhookRouter);
 app.use(express.json({ limit: '1mb' }));
 app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
@@ -45,6 +47,7 @@ app.use(doctorsRouter);
 app.use(slotsRouter);
 app.use(appointmentsRouter);
 app.use(operatorRouter);
+app.use(paymentsRouter);
 
 app.use(notFound);
 app.use(errorHandler);
