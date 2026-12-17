@@ -16,7 +16,7 @@ paymentsWebhookRouter.post(
 );
 
 export const paymentsRouter = Router();
-paymentsRouter.use(verifyToken);
+paymentsRouter.use('/api/payments', verifyToken);
 paymentsRouter.post('/api/payments/init', requireRole('user'), initPaymentHandler);
 paymentsRouter.get('/api/payments/verify', requireRole('user'), verifyPaymentHandler);
 paymentsRouter.get('/api/payments/my', requireRole('user'), listMyPaymentsHandler);

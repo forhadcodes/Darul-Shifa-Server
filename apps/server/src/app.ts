@@ -6,6 +6,7 @@ import { getDb } from './config/db.ts';
 import { env } from './config/env.ts';
 import { errorHandler, notFound } from './middleware/error.ts';
 import { adminRouter } from './routes/admin.routes.ts';
+import { aiRouter } from './routes/ai.routes.ts';
 import { analyticsRouter } from './routes/analytics.routes.ts';
 import { appointmentsRouter } from './routes/appointments.routes.ts';
 import { authCheckRouter } from './routes/authCheck.routes.ts';
@@ -54,6 +55,7 @@ app.use(paymentsRouter);
 app.use(analyticsRouter);
 app.use(adminRouter);
 app.use(miscRouter);
+app.use(aiRouter);
 
 app.use(notFound);
 app.use(errorHandler);

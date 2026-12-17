@@ -9,7 +9,7 @@ import { requireVerifiedOperator } from '../middleware/operator.ts';
 
 export const operatorRouter = Router();
 
-operatorRouter.use(verifyToken, requireRole('operator'), requireVerifiedOperator);
-operatorRouter.patch('/api/appointments/:id/status', updateStatusHandler);
-operatorRouter.patch('/api/appointments/:id/attendance', updateAttendanceHandler);
-operatorRouter.patch('/api/appointments/:id/prescription', updatePrescriptionHandler);
+const guard = [verifyToken, requireRole('operator'), requireVerifiedOperator];
+operatorRouter.patch('/api/appointments/:id/status', ...guard, updateStatusHandler);
+operatorRouter.patch('/api/appointments/:id/attendance', ...guard, updateAttendanceHandler);
+operatorRouter.patch('/api/appointments/:id/prescription', ...guard, updatePrescriptionHandler);

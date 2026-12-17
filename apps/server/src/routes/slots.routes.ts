@@ -14,7 +14,7 @@ export const slotsRouter = Router();
 slotsRouter.get('/api/slots/doctor/:id', listSlotsByDoctorHandler);
 
 // Operator-only slot management.
-slotsRouter.use(verifyToken, requireRole('operator'), requireVerifiedOperator);
-slotsRouter.post('/api/slots', createSlotHandler);
-slotsRouter.patch('/api/slots/:id', updateSlotHandler);
-slotsRouter.delete('/api/slots/:id', deleteSlotHandler);
+const guard = [verifyToken, requireRole('operator'), requireVerifiedOperator];
+slotsRouter.post('/api/slots', ...guard, createSlotHandler);
+slotsRouter.patch('/api/slots/:id', ...guard, updateSlotHandler);
+slotsRouter.delete('/api/slots/:id', ...guard, deleteSlotHandler);
