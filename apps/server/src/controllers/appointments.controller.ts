@@ -4,7 +4,19 @@ import { ApiError } from '../middleware/error.ts';
 import * as appointmentRepo from '../repositories/appointment.repo.ts';
 import { releaseSlot } from '../repositories/slot.repo.ts';
 import { bookAppointment } from '../services/booking.service.ts';
-import { appointmentIdParam, createAppointmentSchema } from '../validators/appointment.validator.ts';
+import {
+  appointmentIdParam,
+  attendanceUpdateSchema,
+  createAppointmentSchema,
+  prescriptionUpdateSchema,
+  statusUpdateSchema,
+} from '../validators/appointment.validator.ts';
+
+const ALLOWED_STATUS_TRANSITIONS: Record<string, readonly string[]> = {
+  Pending: ['Confirmed'],
+  Confirmed: ['In-Progress'],
+  'In-Progress': ['Completed'],
+};
 
 function currentUserId(req: { user?: { id?: string } }): ObjectId {
   try {
@@ -12,6 +24,15 @@ function currentUserId(req: { user?: { id?: string } }): ObjectId {
   } catch {
     throw new ApiError(401, 'Invalid token subject');
   }
+}
+
+async function findOwnedDoctorAppointment(rawId: unknown, doctorId: ObjectId) {
+  const { id } = appointmentIdParam.parse(rawId);
+  const appointmentId = new ObjectId(id);
+  const appointment = await appointmentRepo.findAppointmentById(appointmentId);
+  if (!appointment) throw new ApiError(404, 'Appointment not found');
+  if (!appointment.doctorId.equals(doctorId)) throw new ApiError(403, 'Not your appointment');
+  return { appointmentId, appointment };
 }
 
 export const createAppointmentHandler = asyncHandler(async (req, res) => {
@@ -44,4 +65,53 @@ export const cancelAppointmentHandler = asyncHandler(async (req, res) => {
   await releaseSlot(appointment.slotId);
 
   res.json({ success: true, data: cancelled });
+});
+
+export const updateAppointmentStatusHandler = asyncHandler(async (req, res) => {
+  const doctorId = currentUserId(req);
+  const { appointmentId, appointment } = await findOwnedDoctorAppointment(req.params, doctorId);
+  const { status } = statusUpdateSchema.parse(req.body);
+
+  const allowed = ALLOWED_STATUS_TRANSITIONS[appointment.status] ?? [];
+  if (!allowed.includes(status)) {
+    throw new ApiError(409, `Cannot transition appointment from ${appointment.status} to ${status}`);
+  }
+
+  const updated = await appointmentRepo.updateAppointmentStatus(appointmentId, doctorId, status);
+  if (!updated) throw new ApiError(404, 'Appointment not found');
+
+  res.json({ success: true, data: updated });
+});
+
+export const updateAppointmentAttendanceHandler = asyncHandler(async (req, res) => {
+  const doctorId = currentUserId(req);
+  const { appointmentId, appointment } = await findOwnedDoctorAppointment(req.params, doctorId);
+  if (appointment.status === 'Cancelled') {
+    throw new ApiError(409, 'Cannot mark attendance for a cancelled appointment');
+  }
+
+  const { attendance } = attendanceUpdateSchema.parse(req.body);
+  const updated = await appointmentRepo.updateAppointmentAttendance(appointmentId, doctorId, attendance);
+  if (!updated) throw new ApiError(404, 'Appointment not found');
+
+  res.json({ success: true, data: updated });
+});
+
+export const updateAppointmentPrescriptionHandler = asyncHandler(async (req, res) => {
+  const doctorId = currentUserId(req);
+  const { appointmentId, appointment } = await findOwnedDoctorAppointment(req.params, doctorId);
+  if (appointment.status === 'Cancelled') {
+    throw new ApiError(409, 'Cannot save prescription for a cancelled appointment');
+  }
+
+  const { prescription, consultationNotes } = prescriptionUpdateSchema.parse(req.body);
+  const updated = await appointmentRepo.updateAppointmentPrescription(
+    appointmentId,
+    doctorId,
+    prescription,
+    consultationNotes,
+  );
+  if (!updated) throw new ApiError(404, 'Appointment not found');
+
+  res.json({ success: true, data: updated });
 });
