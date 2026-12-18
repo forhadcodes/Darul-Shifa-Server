@@ -4,6 +4,7 @@ import { ApiError } from '../middleware/error.ts';
 import * as paymentRepo from '../repositories/payment.repo.ts';
 import * as paymentService from '../services/payment.service.ts';
 import {
+  cancelPaymentSchema,
   initPaymentSchema,
   tranIdParamSchema,
   verifyPaymentQuerySchema,
@@ -29,6 +30,15 @@ export const verifyPaymentHandler = asyncHandler(async (req, res) => {
   res.json({ success: true, data });
 });
 
+export const cancelPaymentHandler = asyncHandler(async (req, res) => {
+  const body = cancelPaymentSchema.parse(req.body);
+  const data = await paymentService.cancelPaymentSession(currentUserId(req), {
+    tranId: body.tranId,
+    sessionId: body.session_id,
+  });
+  res.json({ success: true, data });
+});
+
 export const listMyPaymentsHandler = asyncHandler(async (req, res) => {
   const data = await paymentRepo.listPaymentsForPatient(currentUserId(req));
   res.json({ success: true, data });
@@ -42,14 +52,4 @@ export const getPaymentReceiptHandler = asyncHandler(async (req, res) => {
     req.user?.role ?? 'user',
   );
   res.json({ success: true, data });
-});
-
-export const stripeWebhookHandler = asyncHandler(async (req, res) => {
-  const signature = req.headers['stripe-signature'];
-  if (typeof signature !== 'string' || !Buffer.isBuffer(req.body)) {
-    throw new ApiError(400, 'Missing Stripe signature or raw payload');
-  }
-
-  const result = await paymentService.handleStripeWebhook(req.body, signature);
-  res.json(result);
 });

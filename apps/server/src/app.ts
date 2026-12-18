@@ -13,14 +13,13 @@ import { authCheckRouter } from './routes/authCheck.routes.ts';
 import { doctorsRouter } from './routes/doctors.routes.ts';
 import { miscRouter } from './routes/misc.routes.ts';
 import { operatorRouter } from './routes/operator.routes.ts';
-import { paymentsRouter, paymentsWebhookRouter } from './routes/payments.routes.ts';
+import { paymentsRouter } from './routes/payments.routes.ts';
 import { slotsRouter } from './routes/slots.routes.ts';
 
 export const app = express();
 
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
-app.use(paymentsWebhookRouter);
 app.use(express.json({ limit: '1mb' }));
 app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 

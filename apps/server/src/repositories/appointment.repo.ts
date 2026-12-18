@@ -133,9 +133,17 @@ export async function updateAppointmentPrescription(
 }
 
 export async function confirmPaidAppointment(id: ObjectId): Promise<AppointmentDoc | null> {
-  return collections.appointments().findOneAndUpdate(
-    { _id: id },
+  const confirmed = await collections.appointments().findOneAndUpdate(
+    { _id: id, status: 'Pending' },
     { $set: { status: 'Confirmed', paymentStatus: 'Paid', updatedAt: new Date() } },
+    { returnDocument: 'after' },
+  );
+  if (confirmed) return confirmed;
+
+  // Never resurrect a Cancelled booking; still mark already-active visits as Paid.
+  return collections.appointments().findOneAndUpdate(
+    { _id: id, status: { $ne: 'Cancelled' } },
+    { $set: { paymentStatus: 'Paid', updatedAt: new Date() } },
     { returnDocument: 'after' },
   );
 }

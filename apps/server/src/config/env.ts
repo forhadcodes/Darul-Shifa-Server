@@ -20,7 +20,6 @@ const envSchema = z.object({
   CLIENT_URL: z.string().trim().url().default('http://localhost:3000'),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   STRIPE_SECRET_KEY: optionalEnv,
-  STRIPE_WEBHOOK_SECRET: optionalEnv,
   STRIPE_PUBLISHABLE_KEY: optionalEnv,
   GEMINI_API_KEY: optionalEnv,
 });

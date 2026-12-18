@@ -7,7 +7,7 @@ Express + TypeScript + MongoDB Atlas (native `mongodb` driver) backend API for *
 - **Database:** MongoDB Atlas via native `mongodb` driver (`config/db.ts`, `db/collections.ts`, `db/indexes.ts`, `repositories/`)
 - **Auth Verification:** `jose` remote JWKS verification against Better Auth (`CLIENT_URL/api/auth/jwks`)
 - **Validation:** Zod (`@darul-shifa/shared` + route validators)
-- **Payments:** Stripe Checkout Sessions (`bdt` minor units) & `Stripe-Signature` verified webhooks
+- **Payments:** Stripe Checkout Sessions (`bdt` minor units) with on-demand server-side session verification (no webhooks required)
 - **AI Triage:** `@google/genai` (`gemini-3.5-flash-lite`) with in-memory rate limiting
 
 ## Environment Variables (`apps/server/.env`)
@@ -20,7 +20,6 @@ Copy `.env.example` to `.env`:
 | `CLIENT_URL` | Frontend origin for CORS & JWKS verification | `http://localhost:3000` |
 | `NODE_ENV` | Environment mode | `development` |
 | `STRIPE_SECRET_KEY` | Stripe test/live secret key | `sk_test_...` |
-| `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret | `whsec_...` |
 | `STRIPE_PUBLISHABLE_KEY` | Stripe publishable key | `pk_test_...` |
 | `GEMINI_API_KEY` | Google Gemini API key for `/api/ai/triage` | `...` |
 
@@ -69,11 +68,11 @@ Other useful commands:
 - `POST /api/reviews` — Submit rating/comment (completed visits only)
 
 ### Payments (Stripe)
-- `POST /api/payments/init` (`user`) — Create Stripe Checkout Session (`{ checkoutUrl, sessionId, tranId }`)
-- `GET /api/payments/verify` (`user`) — Verify `?session_id=...` and return receipt
+- `POST /api/payments/init` (`user`) — Create Stripe Checkout Session (`{ checkoutUrl, sessionId, tranId }`); `success_url` returns `session_id`, `cancel_url` carries `tranId`
+- `GET /api/payments/verify` (`user`) — Verify `?session_id=...` directly with Stripe and return `{ payment, receipt }`; marks Paid + Confirmed + slot booked (or Cancelled when expired)
+- `POST /api/payments/cancel` (`user`) — Cancel/expire an open checkout (`{ tranId }` or `{ session_id }`) and update local payment state
 - `GET /api/payments/my` (`user`) — Patient payment history
 - `GET /api/payments/:tranId/receipt` (`auth`) — Invoice including doctor BMDC registration number
-- `POST /api/payments/webhook` (`public`, raw body) — Stripe webhook (`checkout.session.completed`, `payment_intent.payment_failed`, `checkout.session.expired`)
 
 ### Operator (`operator`)
 - `POST /api/slots`, `PATCH /api/slots/:id`, `DELETE /api/slots/:id` — Verified doctor slot CRUD with overlap guard (`409`)

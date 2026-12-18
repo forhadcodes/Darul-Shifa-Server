@@ -15,6 +15,15 @@ export async function findPaymentBySessionId(sessionId: string): Promise<Payment
   return collections.payments().findOne({ sessionId });
 }
 
+export async function findPendingPaymentByBookingRef(bookingRef: string): Promise<PaymentDoc | null> {
+  return collections
+    .payments()
+    .find({ bookingRef, status: 'Pending' })
+    .sort({ createdAt: -1 })
+    .limit(1)
+    .next();
+}
+
 export async function findPaymentByPaymentIntentId(paymentIntentId: string): Promise<PaymentDoc | null> {
   return collections.payments().findOne({ paymentIntentId });
 }

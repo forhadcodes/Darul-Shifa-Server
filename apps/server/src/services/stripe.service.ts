@@ -14,6 +14,28 @@ function getStripe(): Stripe {
   return stripeClient;
 }
 
+type StripeErrorLike = {
+  code?: unknown;
+  type?: unknown;
+  rawType?: unknown;
+};
+
+function isStripeError(err: unknown): err is StripeErrorLike {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    ('type' in err || 'rawType' in err || 'code' in err)
+  );
+}
+
+function toStripeApiError(err: unknown, missingMessage: string): ApiError {
+  if (err instanceof ApiError) return err;
+  if (isStripeError(err) && err.code === 'resource_missing') {
+    return new ApiError(404, missingMessage);
+  }
+  return new ApiError(502, 'Stripe request failed. Please try again.');
+}
+
 export interface CreateCheckoutInput {
   tranId: string;
   appointmentId: string;
@@ -34,51 +56,55 @@ export async function createCheckoutSession(input: CreateCheckoutInput) {
     throw new ApiError(400, 'Consultation fee must be greater than zero');
   }
 
-  const session = await stripe.checkout.sessions.create({
-    mode: 'payment',
-    customer_email: input.patientEmail,
-    line_items: [
-      {
-        quantity: 1,
-        price_data: {
-          currency: 'bdt',
-          unit_amount: unitAmount,
-          product_data: {
-            name: `Consultation — ${input.doctorName}`,
-            description: `${input.department ?? 'Specialist'} • ${input.date} (${input.timeSlot})`,
+  try {
+    const session = await stripe.checkout.sessions.create({
+      mode: 'payment',
+      customer_email: input.patientEmail,
+      line_items: [
+        {
+          quantity: 1,
+          price_data: {
+            currency: 'bdt',
+            unit_amount: unitAmount,
+            product_data: {
+              name: `Consultation — ${input.doctorName}`,
+              description: `${input.department ?? 'Specialist'} • ${input.date} (${input.timeSlot})`,
+            },
           },
         },
+      ],
+      metadata: {
+        tranId: input.tranId,
+        appointmentId: input.appointmentId,
+        patientId: input.patientId,
+        doctorId: input.doctorId,
       },
-    ],
-    metadata: {
-      tranId: input.tranId,
-      appointmentId: input.appointmentId,
-      patientId: input.patientId,
-      doctorId: input.doctorId,
-    },
-    success_url: `${env.CLIENT_URL}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${env.CLIENT_URL}/payment/cancel`,
-  });
+      success_url: `${env.CLIENT_URL}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${env.CLIENT_URL}/payment/cancel?tranId=${encodeURIComponent(input.tranId)}`,
+    });
 
-  if (!session.url) {
-    throw new ApiError(502, 'Stripe did not return a checkout URL');
+    if (!session.url) {
+      throw new ApiError(502, 'Stripe did not return a checkout URL');
+    }
+
+    return { checkoutUrl: session.url, sessionId: session.id };
+  } catch (err) {
+    throw toStripeApiError(err, 'Checkout session not found');
   }
-
-  return { checkoutUrl: session.url, sessionId: session.id };
 }
 
 export async function retrieveCheckoutSession(sessionId: string): Promise<Stripe.Checkout.Session> {
-  return getStripe().checkout.sessions.retrieve(sessionId);
+  try {
+    return await getStripe().checkout.sessions.retrieve(sessionId);
+  } catch (err) {
+    throw toStripeApiError(err, 'Checkout session not found');
+  }
 }
 
-export function constructWebhookEvent(rawBody: Buffer, signature: string): Stripe.Event {
-  if (!env.STRIPE_WEBHOOK_SECRET) {
-    throw new ApiError(500, 'Stripe webhook secret is not configured');
-  }
+export async function expireCheckoutSession(sessionId: string): Promise<Stripe.Checkout.Session> {
   try {
-    return getStripe().webhooks.constructEvent(rawBody, signature, env.STRIPE_WEBHOOK_SECRET);
+    return await getStripe().checkout.sessions.expire(sessionId);
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Invalid Stripe signature';
-    throw new ApiError(400, `Webhook signature verification failed: ${message}`);
+    throw toStripeApiError(err, 'Checkout session not found');
   }
 }
