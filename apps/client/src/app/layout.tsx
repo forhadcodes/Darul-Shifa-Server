@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import './globals.css';
 import { AuthProvider } from '@/components/auth/AuthProvider';
+import { Navbar } from '@/components/layout/Navbar';
 import { Providers } from './providers';
 
 /**
@@ -44,7 +45,10 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       </head>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         <Providers>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <Navbar />
+            {children}
+          </AuthProvider>
         </Providers>
       </body>
     </html>

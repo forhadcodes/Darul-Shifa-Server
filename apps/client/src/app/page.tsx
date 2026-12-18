@@ -7,15 +7,12 @@ import {
   CheckCircle2,
   HeartPulse,
   Loader2,
-  Moon,
   Server,
   Sparkles,
   Stethoscope,
-  Sun,
 } from 'lucide-react';
 import { ApiError, API_BASE_URL, api } from '@/lib/api';
 import { useToast } from '@/hooks/useToast';
-import { useTheme } from './providers';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -63,7 +60,6 @@ const SWATCHES = [
 ] as const;
 
 export default function FoundationPreviewPage() {
-  const { theme, toggleTheme, mounted } = useTheme();
   const toast = useToast();
   const [department, setDepartment] = useState('');
   const [checking, setChecking] = useState(false);
@@ -102,29 +98,6 @@ export default function FoundationPreviewPage() {
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-40 -left-24 size-96 rounded-full bg-brand-maroon/15 blur-3xl"
       />
-
-      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-6">
-        <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-soft">
-            <Stethoscope className="size-5" />
-          </span>
-          <div>
-            <p className="text-sm font-semibold tracking-tight">Darul Shifa</p>
-            <p className="text-xs text-muted-foreground">Doctor Portal</p>
-          </div>
-        </div>
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={toggleTheme}
-          aria-label={
-            mounted && theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
-          }
-          title={mounted && theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-        >
-          {mounted && theme === 'dark' ? <Sun /> : <Moon />}
-        </Button>
-      </header>
 
       <motion.section
         initial={{ opacity: 0, y: 16 }}

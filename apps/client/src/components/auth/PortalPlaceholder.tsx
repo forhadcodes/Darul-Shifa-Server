@@ -1,15 +1,11 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
   CheckCircle2,
-  HeartPulse,
-  Loader2,
-  LogOut,
   ShieldCheck,
   Sparkles,
   UserRound,
@@ -25,9 +21,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { useToast } from '@/hooks/useToast';
 import {
-  AuthHydrationScreen,
   RequireAuth,
   ROLE_LABELS,
   normalizeRole,
@@ -53,41 +47,14 @@ export function PortalPlaceholder({
   description,
   highlights,
 }: PortalPlaceholderProps) {
-  const { user, signOut } = useAuth();
-  const router = useRouter();
-  const toast = useToast();
-  const [signingOut, setSigningOut] = useState(false);
+  const { user } = useAuth();
 
   const role = normalizeRole(user?.role);
   const roleLabel = ROLE_LABELS[role];
 
-  async function handleSignOut() {
-    if (signingOut) return;
-    // Unmount the protected workspace immediately so no in-flight link
-    // prefetch can hit middleware without the session cookie.
-    setSigningOut(true);
-    try {
-      await signOut();
-      toast.success('Signed out', {
-        description: 'You have been securely signed out of your Darul Shifa account.',
-      });
-      router.replace('/login');
-    } catch (error) {
-      toast.error('Sign-out failed', {
-        description:
-          error instanceof Error ? error.message : 'Please check your connection and try again.',
-      });
-      setSigningOut(false);
-    }
-  }
-
-  if (signingOut) {
-    return <AuthHydrationScreen label="Signing you out securely…" />;
-  }
-
   return (
     <RequireAuth roles={allowedRoles}>
-      <main className="relative min-h-screen overflow-hidden bg-background">
+      <main className="relative min-h-[calc(100vh-4rem)] overflow-hidden bg-background">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-32 -right-24 size-96 rounded-full bg-brand-coral/15 blur-3xl"
@@ -97,41 +64,7 @@ export function PortalPlaceholder({
           className="pointer-events-none absolute -bottom-40 -left-24 size-96 rounded-full bg-brand-maroon/15 blur-3xl"
         />
 
-        <div className="relative mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-          <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card/90 px-4 py-3 shadow-soft backdrop-blur">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <HeartPulse className="size-4.5" />
-              </span>
-              <span>
-                <span className="block text-sm font-semibold tracking-tight">Darul Shifa</span>
-                <span className="block text-xs text-muted-foreground">Doctor Portal</span>
-              </span>
-            </Link>
-
-            <div className="flex items-center gap-2">
-              <Button asChild variant="ghost" size="sm">
-                <Link href="/profile" prefetch={false}>
-                  <UserRound />
-                  Profile
-                </Link>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleSignOut}
-                disabled={signingOut}
-              >
-                {signingOut ? <Loader2 className="size-4 animate-spin" /> : <LogOut />}
-                {signingOut ? 'Signing out…' : 'Sign out'}
-              </Button>
-            </div>
-          </header>
-
+        <div className="relative mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
           <motion.section
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
