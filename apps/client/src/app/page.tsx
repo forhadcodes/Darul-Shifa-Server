@@ -5,7 +5,6 @@ import { motion } from 'framer-motion';
 import {
   BellRing,
   CheckCircle2,
-  HeartPulse,
   Loader2,
   Server,
   Sparkles,
@@ -289,16 +288,6 @@ export default function FoundationPreviewPage() {
           </Card>
         </div>
       </motion.section>
-
-      <footer className="relative z-10 border-t border-border/70 bg-card/40">
-        <div className="mx-auto flex w-full max-w-5xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:flex-row">
-          <p className="flex items-center gap-1.5">
-            <HeartPulse className="size-3.5 text-accent" />
-            Darul Shifa Doctor Portal · Foundation preview (Step 13)
-          </p>
-          <p>More features arrive in the next build steps.</p>
-        </div>
-      </footer>
     </main>
   );
 }
