@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, "Noto Sans Bengali", sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand-maroon: var(--brand-maroon);
+  --color-brand-coral: var(--brand-coral);
+  --color-brand-surface: var(--brand-surface);
+  --color-brand-ink: var(--brand-ink);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
+
+  --shadow-soft: 0 18px 45px -24px rgb(139 26 26 / 0.35);
+}
+
+:root {
+  /* Darul Shifa brand palette (reddish — never green/teal) */
+  --brand-maroon: #8b1a1a;
+  --brand-coral: #e86a5c;
+  --brand-surface: #fff8f6;
+  --brand-ink: #2a1a1a;
+
+  --radius: 0.75rem;
+
+  --background: #fff8f6;
+  --foreground: #2a1a1a;
+  --card: #ffffff;
+  --card-foreground: #2a1a1a;
+  --popover: #ffffff;
+  --popover-foreground: #2a1a1a;
+  --primary: #8b1a1a;
+  --primary-foreground: #fff8f6;
+  --secondary: #f8e9e5;
+  --secondary-foreground: #4a1c1a;
+  --muted: #f6ece9;
+  --muted-foreground: #7a5c58;
+  --accent: #e86a5c;
+  --accent-foreground: #2a1210;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: #eadcd8;
+  --input: #e3d2ce;
+  --ring: #8b1a1a;
+}
+
+.dark {
+  --background: #15100f;
+  --foreground: #faf0ed;
+  --card: #1e1615;
+  --card-foreground: #faf0ed;
+  --popover: #1e1615;
+  --popover-foreground: #faf0ed;
+  --primary: #e86a5c;
+  --primary-foreground: #220b09;
+  --secondary: #2a1c1a;
+  --secondary-foreground: #f5e6e2;
+  --muted: #261b19;
+  --muted-foreground: #c4a9a3;
+  --accent: #e86a5c;
+  --accent-foreground: #220c0a;
+  --destructive: #f97066;
+  --destructive-foreground: #2a0b09;
+  --border: #3a2a27;
+  --input: #43312e;
+  --ring: #e86a5c;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  ::selection {
+    background-color: rgb(232 106 92 / 0.25);
+  }
+
+  button,
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
