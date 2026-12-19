@@ -8,6 +8,7 @@ import {
   hasOverlap,
   insertSlot,
   listAvailableSlotsByDoctor,
+  listSlotsByDoctor,
   updateSlot,
 } from '../repositories/slot.repo.ts';
 import type { SlotDoc } from '../types/index.ts';
@@ -91,6 +92,13 @@ export const deleteSlotHandler = asyncHandler(async (req, res) => {
 
   await deleteSlot(slotId);
   res.json({ success: true, message: 'Slot deleted' });
+});
+
+export const listMySlotsHandler = asyncHandler(async (req, res) => {
+  const doctor = req.doctor;
+  if (!doctor?._id) throw new ApiError(403, 'Verified operator account required');
+  const slots = await listSlotsByDoctor(doctor._id);
+  res.json({ success: true, data: slots });
 });
 
 export const listSlotsByDoctorHandler = asyncHandler(async (req, res) => {

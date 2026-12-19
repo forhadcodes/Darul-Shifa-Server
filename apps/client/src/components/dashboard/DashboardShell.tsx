@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
+  CalendarClock,
   CreditCard,
   Heart,
   Home,
@@ -82,8 +83,29 @@ function navItemsForRole(role: Role): DashboardNavItem[] {
     ];
   }
 
+  if (role === 'operator') {
+    return [
+      home,
+      {
+        label: 'My Slots',
+        href: '/dashboard/operator?tab=slots',
+        icon: CalendarClock,
+        tab: 'slots',
+        tabPath: '/dashboard/operator',
+      },
+      findDoctors,
+      profile,
+    ];
+  }
+
   return [home, findDoctors, profile];
 }
+
+/** Dashboard home tabs that should not keep the home link highlighted. */
+const TABBED_DASHBOARDS: Record<string, string[]> = {
+  '/dashboard/patient': ['wishlist', 'payments'],
+  '/dashboard/operator': ['slots'],
+};
 
 function initialsFor(name?: string | null): string {
   const parts = (name ?? '')
@@ -104,9 +126,10 @@ function isNavActive(item: DashboardNavItem, pathname: string, tab: string | nul
     return pathname === item.tabPath && tab === item.tab;
   }
 
-  // Patient overview is active only when no wishlist/payments tab is selected.
-  if (path === '/dashboard/patient') {
-    return pathname === path && tab !== 'wishlist' && tab !== 'payments';
+  // Role dashboard home is inactive while one of its tab links is selected.
+  const tabbedTabs = TABBED_DASHBOARDS[path];
+  if (tabbedTabs) {
+    return pathname === path && !tabbedTabs.includes(tab ?? '');
   }
 
   if (path === '/doctors') {

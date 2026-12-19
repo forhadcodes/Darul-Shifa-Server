@@ -58,6 +58,7 @@ const PERSON_FIELDS = {
   department: 1,
   rating: 1,
   email: 1,
+  phone: 1,
 };
 
 async function attachPeople(

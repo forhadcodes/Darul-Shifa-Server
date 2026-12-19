@@ -53,6 +53,15 @@ export async function deleteSlot(id: ObjectId): Promise<boolean> {
   return result.deletedCount === 1;
 }
 
+/** All slots owned by a doctor (any status/date), for the operator slot manager. */
+export async function listSlotsByDoctor(doctorId: ObjectId): Promise<SlotDoc[]> {
+  return collections
+    .slots()
+    .find({ doctorId })
+    .sort({ date: 1, startTime: 1 })
+    .toArray();
+}
+
 export async function listAvailableSlotsByDoctor(doctorId: ObjectId): Promise<SlotDoc[]> {
   const today = new Date().toISOString().slice(0, 10);
   return collections
