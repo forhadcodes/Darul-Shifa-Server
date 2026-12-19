@@ -28,7 +28,7 @@ const PORTAL_LINKS = [
   { label: 'Create Account', href: '/register' },
 ] as const;
 
-/** Developer contact details shown in the footer connect strip. */
+/** Developer contact details shown in the footer "Connect" column. */
 const DEVELOPER = {
   name: 'Forhad Hussain',
   email: 'sumon639424@gmail.com',
@@ -43,8 +43,19 @@ const DEVELOPER = {
 const SOCIAL_BUTTON_CLASS =
   'inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 
-const CONTACT_PILL_CLASS =
-  'inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+const TEXT_LINK_CLASS =
+  'text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none rounded-sm';
+
+const ICON_LINK_CLASS =
+  'inline-flex items-start gap-2 rounded-sm text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+
+const SECTION_HEADING_CLASS =
+  'text-xs font-semibold tracking-wider text-foreground uppercase';
+
+interface BrandLogoProps {
+  className?: string;
+  'aria-hidden'?: boolean | 'true' | 'false';
+}
 
 function XSocialLogo() {
   return (
@@ -59,12 +70,7 @@ function XSocialLogo() {
   );
 }
 
-interface BrandLogoProps {
-  className?: string;
-  'aria-hidden'?: boolean | 'true' | 'false';
-}
-
-function LinkedInLogo({ className = 'size-3.5 shrink-0' }: BrandLogoProps) {
+function LinkedInLogo({ className = 'size-4 shrink-0' }: BrandLogoProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -77,7 +83,7 @@ function LinkedInLogo({ className = 'size-3.5 shrink-0' }: BrandLogoProps) {
   );
 }
 
-function FacebookLogo({ className = 'size-3.5 shrink-0' }: BrandLogoProps) {
+function FacebookLogo({ className = 'size-4 shrink-0' }: BrandLogoProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -103,13 +109,14 @@ function GitHubLogo({ className = 'size-4 shrink-0' }: BrandLogoProps) {
   );
 }
 
-const CONTACT_LINKS = [
+const CONNECT_LINKS = [
   {
     label: DEVELOPER.email,
     href: `mailto:${DEVELOPER.email}`,
     title: `Email ${DEVELOPER.name} on Gmail`,
     external: false,
     icon: Mail,
+    wrap: true,
   },
   {
     label: DEVELOPER.phoneDisplay,
@@ -117,6 +124,7 @@ const CONTACT_LINKS = [
     title: `Call ${DEVELOPER.name}`,
     external: false,
     icon: PhoneCall,
+    wrap: false,
   },
   {
     label: 'LinkedIn',
@@ -124,6 +132,7 @@ const CONTACT_LINKS = [
     title: `${DEVELOPER.name} on LinkedIn`,
     external: true,
     icon: LinkedInLogo,
+    wrap: false,
   },
   {
     label: 'Portfolio',
@@ -131,6 +140,7 @@ const CONTACT_LINKS = [
     title: `${DEVELOPER.name} portfolio`,
     external: true,
     icon: Globe,
+    wrap: false,
   },
   {
     label: 'Facebook',
@@ -138,6 +148,7 @@ const CONTACT_LINKS = [
     title: `${DEVELOPER.name} on Facebook`,
     external: true,
     icon: FacebookLogo,
+    wrap: false,
   },
   {
     label: 'GitHub',
@@ -145,6 +156,7 @@ const CONTACT_LINKS = [
     title: `${DEVELOPER.name} on GitHub`,
     external: true,
     icon: GitHubLogo,
+    wrap: false,
   },
 ] as const;
 
@@ -163,29 +175,36 @@ export function Footer() {
   return (
     <footer
       aria-label="Site footer"
-      className="border-t border-border/80 bg-card/75 text-card-foreground backdrop-blur-sm"
+      className="relative border-t border-border/80 bg-card/75 text-card-foreground backdrop-blur-sm"
     >
-      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-5">
+      {/* Brand accent strip */}
+      <div
+        aria-hidden="true"
+        className="h-1 w-full bg-gradient-to-r from-primary via-accent to-primary/50"
+      />
+
+      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-8 xl:gap-10">
+          {/* Brand block */}
+          <div className="min-w-0 space-y-5 lg:col-span-3 xl:col-span-4">
             <Link
               href="/"
               className="group inline-flex items-center gap-3 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
-              <span className="relative flex size-11 shrink-0 items-center justify-center">
+              <span className="relative flex size-12 shrink-0 items-center justify-center">
                 <Image
                   src="/images/Logo.jpg"
                   alt="Darul Shifa Doctor Portal logo"
-                  width={44}
-                  height={44}
-                  className="size-11 rounded-xl object-cover shadow-soft ring-1 ring-primary/15"
+                  width={48}
+                  height={48}
+                  className="size-12 rounded-xl object-cover shadow-soft ring-1 ring-primary/15"
                 />
                 <span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background">
                   <HeartPulse className="size-3" aria-hidden="true" />
                 </span>
               </span>
-              <span>
-                <span className="block text-base font-bold tracking-tight text-foreground">
+              <span className="min-w-0">
+                <span className="block text-lg font-bold tracking-tight text-foreground">
                   Darul Shifa
                 </span>
                 <span className="block text-xs font-medium text-muted-foreground">
@@ -199,7 +218,7 @@ export function Footer() {
               transparent in-person clinic visits and secure online consultations.
             </p>
 
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            <div className="flex flex-wrap items-center gap-2">
               <a
                 href="https://x.com"
                 target="_blank"
@@ -210,6 +229,13 @@ export function Footer() {
                 <XSocialLogo />
               </a>
               <a
+                href={`mailto:${DEVELOPER.email}`}
+                aria-label={`Email ${DEVELOPER.name}`}
+                className={SOCIAL_BUTTON_CLASS}
+              >
+                <Mail className="size-4" aria-hidden="true" />
+              </a>
+              <a
                 href={DEVELOPER.github}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -217,13 +243,6 @@ export function Footer() {
                 className={SOCIAL_BUTTON_CLASS}
               >
                 <GitHubLogo />
-              </a>
-              <a
-                href={`mailto:${DEVELOPER.email}`}
-                aria-label={`Email ${DEVELOPER.name}`}
-                className={SOCIAL_BUTTON_CLASS}
-              >
-                <Mail className="size-4" aria-hidden="true" />
               </a>
               <Link
                 href="/doctors"
@@ -236,100 +255,96 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="space-y-3 lg:col-span-2">
-            <h2 className="text-xs font-semibold tracking-wider text-foreground uppercase">
-              Care &amp; Explore
-            </h2>
-            <ul className="space-y-2.5 text-sm">
-              {EXPLORE_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-muted-foreground transition-colors hover:text-primary"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Aligned link columns */}
+          <div className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-9 lg:col-span-9 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.85fr)_minmax(0,1.1fr)_minmax(0,1.4fr)] lg:gap-x-6 xl:col-span-8 xl:gap-x-8">
+            <div className="min-w-0 space-y-3">
+              <h2 className={SECTION_HEADING_CLASS}>Care &amp; Explore</h2>
+              <ul className="space-y-2.5 text-sm">
+                {EXPLORE_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className={TEXT_LINK_CLASS}>
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          <div className="space-y-3 lg:col-span-2">
-            <h2 className="text-xs font-semibold tracking-wider text-foreground uppercase">
-              Portal
-            </h2>
-            <ul className="space-y-2.5 text-sm">
-              {PORTAL_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-muted-foreground transition-colors hover:text-primary"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+            <div className="min-w-0 space-y-3">
+              <h2 className={SECTION_HEADING_CLASS}>Portal</h2>
+              <ul className="space-y-2.5 text-sm">
+                {PORTAL_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className={TEXT_LINK_CLASS}>
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          <div className="space-y-3 lg:col-span-3">
-            <h2 className="text-xs font-semibold tracking-wider text-foreground uppercase">
-              Dhaka Care Desk
-            </h2>
-            <ul className="space-y-2.5 text-sm text-muted-foreground">
-              <li className="flex items-start gap-2">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                <span>Dhanmondi &amp; Banani Partner Clinics, Dhaka 1205</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <PhoneCall className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                <span>Patient Helpline: +880 9612-000999</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Mail className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                <span>support@darulshifa.com</span>
-              </li>
-            </ul>
+            <div className="min-w-0 space-y-3">
+              <h2 className={SECTION_HEADING_CLASS}>Dhaka Care Desk</h2>
+              <ul className="space-y-2.5 text-sm">
+                <li className={ICON_LINK_CLASS}>
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>Dhanmondi &amp; Banani Partner Clinics, Dhaka&nbsp;1205</span>
+                </li>
+                <li className={ICON_LINK_CLASS}>
+                  <PhoneCall className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>
+                    Patient Helpline
+                    <span className="block font-medium text-foreground">
+                      +880 9612-000999
+                    </span>
+                  </span>
+                </li>
+                <li className={ICON_LINK_CLASS}>
+                  <Mail className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>support@darulshifa.com</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="min-w-0 space-y-3">
+              <h2 className={SECTION_HEADING_CLASS}>Connect</h2>
+              <ul
+                aria-label={`${DEVELOPER.name} contact links`}
+                className="space-y-2.5 text-sm"
+              >
+                {CONNECT_LINKS.map((link) => {
+                  const Icon = link.icon;
+                  return (
+                    <li key={link.href}>
+                      <a
+                        href={link.href}
+                        title={link.title}
+                        aria-label={link.title}
+                        {...(link.external
+                          ? { target: '_blank', rel: 'noopener noreferrer' }
+                          : {})}
+                        className={ICON_LINK_CLASS}
+                      >
+                        <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                        <span
+                          className={
+                            link.wrap
+                              ? 'break-all lg:break-normal lg:whitespace-nowrap'
+                              : undefined
+                          }
+                        >
+                          {link.label}
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 rounded-xl border border-border/70 bg-background/60 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-1">
-            <h2 className="text-xs font-semibold tracking-wider text-foreground uppercase">
-              Connect with the Developer
-            </h2>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Built and maintained by {DEVELOPER.name}. Reach out by email or phone, or connect on
-              LinkedIn, Facebook and GitHub.
-            </p>
-          </div>
-          <ul
-            aria-label={`${DEVELOPER.name} contact links`}
-            className="flex flex-wrap items-center gap-2"
-          >
-            {CONTACT_LINKS.map((link) => {
-              const Icon = link.icon;
-              return (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    title={link.title}
-                    aria-label={link.title}
-                    {...(link.external
-                      ? { target: '_blank', rel: 'noopener noreferrer' }
-                      : {})}
-                    className={CONTACT_PILL_CLASS}
-                  >
-                    <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-                    {link.label}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        <div className="mt-10 rounded-xl border border-primary/20 bg-primary/5 p-4">
+        <div className="mt-12 rounded-xl border border-primary/20 bg-primary/5 p-4 sm:p-5">
           <div className="flex items-start gap-3">
             <ShieldAlert
               className="mt-0.5 size-4 shrink-0 text-primary"
@@ -340,37 +355,40 @@ export function Footer() {
               Darul Shifa facilitates appointment scheduling and verified specialist
               consultations. AI triage responses provide general navigation only and do not
               constitute a medical diagnosis. In case of chest pain, breathing distress, or any
-              life-threatening emergency in Bangladesh, call <span className="font-semibold text-foreground">999</span>{' '}
-              or visit the nearest hospital emergency department immediately.
+              life-threatening emergency in Bangladesh, call{' '}
+              <span className="font-semibold text-foreground">999</span> or visit the nearest
+              hospital emergency department immediately.
             </p>
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row sm:flex-wrap">
-          <p>
+        <div className="mt-8 flex flex-col items-center gap-4 border-t border-border/70 pt-6 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
+          <p className="text-center md:text-left">
             &copy; {new Date().getFullYear()} Darul Shifa Doctor Portal. All rights reserved.
           </p>
-          <p className="flex items-center gap-1.5">
-            <HeartPulse className="size-3.5 text-accent" aria-hidden="true" />
-            Compassionate specialist care across Bangladesh
-          </p>
-          <Link
-            href="/"
-            onClick={(event) => {
-              if (pathname === '/') {
-                event.preventDefault();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }
-            }}
-            aria-label="Jump to home page"
-            className="group inline-flex items-center gap-1.5 rounded-lg border border-primary/25 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            Jump to Home Page
-            <ArrowUp
-              className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5"
-              aria-hidden="true"
-            />
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-3 md:justify-end">
+            <p className="flex items-center gap-1.5">
+              <HeartPulse className="size-3.5 text-accent" aria-hidden="true" />
+              Compassionate specialist care across Bangladesh
+            </p>
+            <Link
+              href="/"
+              onClick={(event) => {
+                if (pathname === '/') {
+                  event.preventDefault();
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+              aria-label="Jump to home page"
+              className="group inline-flex h-8 items-center gap-1.5 rounded-lg border border-primary/25 bg-primary/5 px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              Jump to Home Page
+              <ArrowUp
+                className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
