@@ -20,8 +20,35 @@ const WISHLIST_DOCTOR_PROJECTION = {
   isVerified: 1,
 } as const;
 
+/** Safe admin-facing projection: never includes auth/session internals or wishlist. */
+const ADMIN_USER_PROJECTION = {
+  name: 1,
+  email: 1,
+  phone: 1,
+  role: 1,
+  image: 1,
+  avatar: 1,
+  isVerified: 1,
+  isSuspended: 1,
+  department: 1,
+  city: 1,
+  consultationFee: 1,
+  clinicAffiliation: 1,
+  registrationNumber: 1,
+  createdAt: 1,
+  updatedAt: 1,
+} as const;
+
 export async function findUserById(id: ObjectId): Promise<UserDoc | null> {
   return collections.users().findOne({ _id: id });
+}
+
+export async function listUsersForAdmin(): Promise<UserDoc[]> {
+  return collections
+    .users()
+    .find({}, { projection: ADMIN_USER_PROJECTION })
+    .sort({ createdAt: -1 })
+    .toArray();
 }
 
 export async function listDoctorsForAdmin(status: 'all' | 'pending' | 'verified' = 'all'): Promise<UserDoc[]> {

@@ -5,16 +5,22 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
+  BadgeCheck,
+  BarChart3,
+  Building2,
   CalendarClock,
+  ClipboardList,
   CreditCard,
   Heart,
   Home,
   LayoutDashboard,
   Loader2,
   LogOut,
+  ReceiptText,
   Sparkles,
   Stethoscope,
   UserRound,
+  Users,
   type LucideIcon,
 } from 'lucide-react';
 import type { Role } from '@darul-shifa/shared';
@@ -93,7 +99,56 @@ function navItemsForRole(role: Role): DashboardNavItem[] {
         tab: 'slots',
         tabPath: '/dashboard/operator',
       },
+      {
+        label: 'Analytics',
+        href: '/dashboard/operator?tab=analytics',
+        icon: BarChart3,
+        tab: 'analytics',
+        tabPath: '/dashboard/operator',
+      },
       findDoctors,
+      profile,
+    ];
+  }
+
+  if (role === 'admin') {
+    return [
+      { ...home, label: 'Overview' },
+      {
+        label: 'Doctor Verification',
+        href: '/dashboard/admin?tab=doctors',
+        icon: BadgeCheck,
+        tab: 'doctors',
+        tabPath: '/dashboard/admin',
+      },
+      {
+        label: 'Users & Roles',
+        href: '/dashboard/admin?tab=users',
+        icon: Users,
+        tab: 'users',
+        tabPath: '/dashboard/admin',
+      },
+      {
+        label: 'Departments',
+        href: '/dashboard/admin?tab=departments',
+        icon: Building2,
+        tab: 'departments',
+        tabPath: '/dashboard/admin',
+      },
+      {
+        label: 'Bookings',
+        href: '/dashboard/admin?tab=bookings',
+        icon: ClipboardList,
+        tab: 'bookings',
+        tabPath: '/dashboard/admin',
+      },
+      {
+        label: 'Transactions',
+        href: '/dashboard/admin?tab=transactions',
+        icon: ReceiptText,
+        tab: 'transactions',
+        tabPath: '/dashboard/admin',
+      },
       profile,
     ];
   }
@@ -104,7 +159,8 @@ function navItemsForRole(role: Role): DashboardNavItem[] {
 /** Dashboard home tabs that should not keep the home link highlighted. */
 const TABBED_DASHBOARDS: Record<string, string[]> = {
   '/dashboard/patient': ['wishlist', 'payments'],
-  '/dashboard/operator': ['slots'],
+  '/dashboard/operator': ['slots', 'analytics'],
+  '/dashboard/admin': ['doctors', 'users', 'departments', 'bookings', 'transactions'],
 };
 
 function initialsFor(name?: string | null): string {

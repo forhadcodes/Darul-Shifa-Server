@@ -32,6 +32,11 @@ export const verifyDoctorHandler = asyncHandler(async (req, res) => {
   res.json({ success: true, data: updated });
 });
 
+export const listAdminUsersHandler = asyncHandler(async (_req, res) => {
+  const data = await userRepo.listUsersForAdmin();
+  res.json({ success: true, data });
+});
+
 export const updateUserStatusHandler = asyncHandler(async (req, res) => {
   const { id } = adminIdParam.parse(req.params);
   const changes = updateUserStatusSchema.parse(req.body);

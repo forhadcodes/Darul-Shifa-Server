@@ -6,6 +6,7 @@ import {
   listAdminDepartmentsHandler,
   listAdminDoctorsHandler,
   listAdminTransactionsHandler,
+  listAdminUsersHandler,
   updateDepartmentHandler,
   updateUserStatusHandler,
   verifyDoctorHandler,
@@ -17,6 +18,7 @@ export const adminRouter = Router();
 adminRouter.use('/api/admin', verifyToken, requireRole('admin'));
 adminRouter.get('/api/admin/doctors', listAdminDoctorsHandler);
 adminRouter.patch('/api/admin/doctors/:id/verify', verifyDoctorHandler);
+adminRouter.get('/api/admin/users', listAdminUsersHandler);
 adminRouter.patch('/api/admin/users/:id/status', updateUserStatusHandler);
 adminRouter.get('/api/admin/bookings', listAdminBookingsHandler);
 adminRouter.get('/api/admin/transactions', listAdminTransactionsHandler);

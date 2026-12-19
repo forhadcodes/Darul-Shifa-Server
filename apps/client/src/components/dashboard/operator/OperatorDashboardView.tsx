@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
+  BarChart3,
   CalendarCheck2,
   CalendarClock,
   ClipboardList,
@@ -14,6 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { RequireAuth, useAuth } from '@/components/auth/AuthProvider';
+import { AnalyticsPanel } from '@/components/dashboard/operator/AnalyticsPanel';
 import { PrescriptionNotesDialog } from '@/components/dashboard/operator/OperatorDialogs';
 import { PatientQueue } from '@/components/dashboard/operator/PatientQueue';
 import { SlotManager } from '@/components/dashboard/operator/SlotManager';
@@ -24,6 +26,10 @@ import { useToast } from '@/hooks/useToast';
 import { api, ApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import type {
+  OperatorAnalytics,
+  OperatorAnalyticsResponse,
+} from '@/types/analytics';
+import type {
   OperatorAppointment,
   OperatorAppointmentListResponse,
   OperatorAttendanceValue,
@@ -32,11 +38,12 @@ import type {
   SlotListResponse,
 } from '@/types/operator';
 
-type TabKey = 'queue' | 'slots';
+type TabKey = 'queue' | 'slots' | 'analytics';
 
 const TABS: Array<{ key: TabKey; label: string; icon: LucideIcon }> = [
   { key: 'queue', label: 'Patient Queue', icon: Users },
   { key: 'slots', label: 'Chamber Slots', icon: CalendarClock },
+  { key: 'analytics', label: 'Analytics', icon: BarChart3 },
 ];
 
 const STATUS_TOAST: Record<
@@ -65,7 +72,9 @@ function isAbortError(err: unknown): boolean {
 }
 
 function tabFromParam(value: string | null): TabKey {
-  return value === 'slots' ? 'slots' : 'queue';
+  if (value === 'slots') return 'slots';
+  if (value === 'analytics') return 'analytics';
+  return 'queue';
 }
 
 function sortSlots(slots: OperatorSlot[]): OperatorSlot[] {
@@ -124,10 +133,14 @@ function OperatorDashboardContent() {
   const [appointmentsLoading, setAppointmentsLoading] = useState(true);
   const [appointmentsError, setAppointmentsError] = useState<string | null>(null);
 
+  const [analytics, setAnalytics] = useState<OperatorAnalytics | null>(null);
+  const [analyticsLoading, setAnalyticsLoading] = useState(true);
+  const [analyticsError, setAnalyticsError] = useState<string | null>(null);
+
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [prescriptionTarget, setPrescriptionTarget] = useState<OperatorAppointment | null>(null);
 
-  const anyLoading = slotsLoading || appointmentsLoading;
+  const anyLoading = slotsLoading || appointmentsLoading || analyticsLoading;
   const isVerified = (user as { isVerified?: boolean } | null)?.isVerified !== false;
 
   useEffect(() => {
@@ -171,6 +184,33 @@ function OperatorDashboardContent() {
         })
         .finally(() => {
           if (!controller.signal.aborted) setAppointmentsLoading(false);
+        });
+
+      setAnalyticsLoading(true);
+      setAnalyticsError(null);
+      api
+        .get<OperatorAnalyticsResponse>('/analytics/operator', { signal: controller.signal })
+        .then((res) => {
+          if (!controller.signal.aborted) {
+            setAnalytics(
+              res.data ?? {
+                totalRevenue: 0,
+                totalConsultations: 0,
+                avgRating: 0,
+                reviewCount: 0,
+                monthlyVolume: [],
+              },
+            );
+          }
+        })
+        .catch((err: unknown) => {
+          if (controller.signal.aborted || isAbortError(err)) return;
+          setAnalyticsError(
+            err instanceof ApiError ? err.message : 'Unable to load your analytics right now.',
+          );
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setAnalyticsLoading(false);
         });
     }, 0);
 
@@ -351,10 +391,12 @@ function OperatorDashboardContent() {
   const tabCounts: Record<TabKey, number> = {
     queue: appointments.length,
     slots: slots.length,
+    analytics: 0,
   };
   const tabLoading: Record<TabKey, boolean> = {
     queue: appointmentsLoading,
     slots: slotsLoading,
+    analytics: analyticsLoading,
   };
 
   return (
@@ -449,7 +491,7 @@ function OperatorDashboardContent() {
       <div
         role="tablist"
         aria-label="Doctor dashboard sections"
-        className="grid grid-cols-2 gap-1 rounded-xl border border-border/70 bg-muted/40 p-1 sm:inline-flex"
+        className="grid grid-cols-3 gap-1 rounded-xl border border-border/70 bg-muted/40 p-1 sm:inline-flex"
       >
         {TABS.map((tab, index) => {
           const active = activeTab === tab.key;
@@ -475,7 +517,7 @@ function OperatorDashboardContent() {
             >
               <Icon className="size-4 shrink-0" aria-hidden="true" />
               {tab.label}
-              {!tabLoading[tab.key] && count > 0 && (
+              {tab.key !== 'analytics' && !tabLoading[tab.key] && count > 0 && (
                 <span
                   className={cn(
                     'rounded-full px-1.5 py-0.5 text-[10px] leading-none font-bold',
@@ -541,6 +583,29 @@ function OperatorDashboardContent() {
             onSlotCreated={handleSlotCreated}
             onSlotUpdated={handleSlotUpdated}
             onSlotDeleted={handleSlotDeleted}
+          />
+        </div>
+      )}
+
+      {activeTab === 'analytics' && (
+        <div
+          id="panel-analytics"
+          role="tabpanel"
+          aria-labelledby="tab-analytics"
+          className="space-y-4"
+        >
+          <div>
+            <h2 className="text-lg font-bold tracking-tight text-foreground">Practice Analytics</h2>
+            <p className="text-sm text-muted-foreground">
+              Track your consultation revenue, monthly visit volume and patient rating from real
+              completed visits.
+            </p>
+          </div>
+          <AnalyticsPanel
+            analytics={analytics}
+            loading={analyticsLoading}
+            error={analyticsError}
+            onRetry={refreshAll}
           />
         </div>
       )}
