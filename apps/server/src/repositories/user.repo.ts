@@ -2,6 +2,23 @@ import type { Role } from '@darul-shifa/shared';
 import { ObjectId } from 'mongodb';
 import { collections } from '../db/collections.ts';
 import type { UserDoc } from '../types/index.ts';
+import type { DoctorListItem } from './doctor.repo.ts';
+
+const WISHLIST_DOCTOR_PROJECTION = {
+  _id: 1,
+  name: 1,
+  bio: 1,
+  image: 1,
+  avatar: 1,
+  department: 1,
+  specialtyTags: 1,
+  city: 1,
+  consultationFee: 1,
+  clinicAffiliation: 1,
+  registrationNumber: 1,
+  rating: 1,
+  isVerified: 1,
+} as const;
 
 export async function findUserById(id: ObjectId): Promise<UserDoc | null> {
   return collections.users().findOne({ _id: id });
@@ -68,4 +85,26 @@ export async function toggleWishlistDoctor(
   );
 
   return (updated?.wishlist ?? []).map((id) => id.toHexString());
+}
+
+/** Populated wishlist for a patient, in the order doctors were saved. */
+export async function listWishlistDoctors(userId: ObjectId): Promise<DoctorListItem[] | null> {
+  const user = await findUserById(userId);
+  if (!user) return null;
+
+  const ids = user.wishlist ?? [];
+  if (ids.length === 0) return [];
+
+  const doctors = await collections
+    .users()
+    .find({ _id: { $in: ids }, role: 'operator' }, { projection: WISHLIST_DOCTOR_PROJECTION })
+    .toArray();
+
+  const byId = new Map(doctors.map((doctor) => [doctor._id?.toHexString() ?? '', doctor]));
+  const result: DoctorListItem[] = [];
+  for (const id of ids) {
+    const doctor = byId.get(id.toHexString());
+    if (doctor) result.push(doctor as unknown as DoctorListItem);
+  }
+  return result;
 }

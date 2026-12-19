@@ -49,6 +49,13 @@ export const updateProfileHandler = asyncHandler(async (req, res) => {
   res.json({ success: true, data: updated });
 });
 
+export const listWishlistHandler = asyncHandler(async (req, res) => {
+  const userId = currentUserId(req);
+  const doctors = await userRepo.listWishlistDoctors(userId);
+  if (!doctors) throw new ApiError(404, 'User not found');
+  res.json({ success: true, data: doctors });
+});
+
 export const toggleWishlistHandler = asyncHandler(async (req, res) => {
   const userId = currentUserId(req);
   const { doctorId: rawDoctorId } = wishlistDoctorParam.parse(req.params);

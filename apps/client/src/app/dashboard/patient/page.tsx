@@ -1,16 +1,12 @@
-import { PortalPlaceholder } from '@/components/auth/PortalPlaceholder';
+import type { Metadata } from 'next';
+import { PatientDashboardView } from '@/components/dashboard/patient/PatientDashboardView';
+
+export const metadata: Metadata = {
+  title: 'Patient Dashboard',
+  description:
+    'Manage your Darul Shifa appointments, prescriptions, saved doctors and Stripe payment receipts in Bangladeshi Taka.',
+};
 
 export default function PatientDashboardPage() {
-  return (
-    <PortalPlaceholder
-      allowedRoles={['user']}
-      title="Patient dashboard"
-      description="Welcome to your care space. Your patient account is signed in and protected across reloads."
-      highlights={[
-        'Book in-person or online consultations with BMDC-verified specialists across Dhaka.',
-        'Track appointment status, prescriptions, consultation notes and Stripe receipts in BDT.',
-        'Save doctors to your wishlist for quick follow-up visits.',
-      ]}
-    />
-  );
+  return <PatientDashboardView />;
 }
