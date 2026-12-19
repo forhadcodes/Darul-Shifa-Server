@@ -2,12 +2,14 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import {
+  Download,
   FileText,
   Loader2,
   ShieldCheck,
   Star,
   TriangleExclamationPoint,
 } from 'lucide-react';
+import { useAuth } from '@/components/auth/AuthProvider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -22,6 +24,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/useToast';
 import { api, ApiError } from '@/lib/api';
 import { formatSlotDate } from '@/lib/format';
+import { downloadPrescriptionPdf } from '@/lib/pdfGenerator';
 import { cn } from '@/lib/utils';
 import type { PatientAppointment } from '@/types/patient';
 
@@ -45,11 +48,45 @@ export function PrescriptionDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { user } = useAuth();
+  const toast = useToast();
   const doctorName = appointment?.doctor?.name ?? 'Your doctor';
   const meta = [
     appointment?.doctor?.department,
     appointment?.doctor?.clinicAffiliation,
   ].filter(Boolean);
+  const canDownload = Boolean(appointment?.prescription);
+
+  function handleDownloadPdf() {
+    if (!appointment?.prescription) return;
+
+    downloadPrescriptionPdf({
+      appointmentId: appointment._id,
+      date: appointment.date,
+      timeSlot: appointment.timeSlot,
+      mode: appointment.mode,
+      patient: {
+        name: user?.name ?? 'Patient',
+        email: user?.email ?? null,
+        phone: user?.phone ?? null,
+      },
+      doctor: {
+        name: doctorName,
+        registrationNumber: appointment.doctor?.registrationNumber ?? null,
+        department: appointment.doctor?.department ?? null,
+        clinicAffiliation: appointment.doctor?.clinicAffiliation ?? null,
+      },
+      symptoms: appointment.symptoms ?? null,
+      prescription: appointment.prescription,
+      consultationNotes: appointment.consultationNotes ?? null,
+      issuedAt: appointment.updatedAt ?? appointment.createdAt ?? new Date().toISOString(),
+    });
+
+    const safeId = appointment._id.replace(/[^A-Za-z0-9_-]/g, '') || 'visit';
+    toast.success('Prescription PDF downloaded', {
+      description: `Saved as darul-shifa-prescription-${safeId}.pdf`,
+    });
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -121,6 +158,12 @@ export function PrescriptionDialog({
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Close
           </Button>
+          {canDownload && (
+            <Button type="button" onClick={handleDownloadPdf}>
+              <Download className="size-4" aria-hidden="true" />
+              Download PDF
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

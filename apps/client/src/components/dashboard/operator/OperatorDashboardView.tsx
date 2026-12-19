@@ -613,6 +613,7 @@ function OperatorDashboardContent() {
       {/* Prescription modal */}
       <PrescriptionNotesDialog
         appointment={prescriptionTarget}
+        doctorName={user?.name}
         open={prescriptionTarget !== null}
         onOpenChange={(open) => {
           if (!open) setPrescriptionTarget(null);

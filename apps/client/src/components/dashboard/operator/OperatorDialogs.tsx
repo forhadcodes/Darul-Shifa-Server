@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import {
+  Download,
   FileText,
   Loader2,
   Trash2,
@@ -22,7 +23,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/useToast';
 import { api, ApiError } from '@/lib/api';
 import { formatSlotDate, formatSlotRange } from '@/lib/format';
+import { downloadPrescriptionPdf } from '@/lib/pdfGenerator';
 import { formatBDT } from '@/lib/utils';
+import type { DoctorProfile } from '@/types/doctor';
 import type { OperatorAppointment, OperatorSlot } from '@/types/operator';
 import { ModeSelector } from './ModeSelector';
 
@@ -54,11 +57,14 @@ const ERROR_BOX_CLASS =
 /** Operator modal to write or update a prescription + consultation notes. */
 export function PrescriptionNotesDialog({
   appointment,
+  doctorName: fallbackDoctorName,
   open,
   onOpenChange,
   onSaved,
 }: {
   appointment: OperatorAppointment | null;
+  /** Signed-in doctor's display name; the public profile supplies BMDC details. */
+  doctorName?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSaved: (appointment: OperatorAppointment) => void;
@@ -68,6 +74,12 @@ export function PrescriptionNotesDialog({
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [doctorProfile, setDoctorProfile] = useState<{
+    name?: string;
+    registrationNumber?: string;
+    department?: string;
+    clinicAffiliation?: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -77,11 +89,75 @@ export function PrescriptionNotesDialog({
     setSubmitting(false);
   }, [open, appointment?._id, appointment?.prescription, appointment?.consultationNotes]);
 
+  // Public doctor profile carries the BMDC registration printed on the PDF header.
+  const doctorIdForProfile = appointment?.doctorId ?? null;
+  useEffect(() => {
+    if (!open || !doctorIdForProfile) return;
+    const controller = new AbortController();
+    setDoctorProfile(null);
+
+    api
+      .get<{ success: boolean; data: DoctorProfile }>(`/doctors/${doctorIdForProfile}`, {
+        auth: false,
+        signal: controller.signal,
+      })
+      .then((res) => {
+        if (controller.signal.aborted || !res.data) return;
+        setDoctorProfile({
+          name: res.data.name,
+          registrationNumber: res.data.registrationNumber,
+          department: res.data.department,
+          clinicAffiliation: res.data.clinicAffiliation,
+        });
+      })
+      .catch(() => {
+        // The PDF falls back to the signed-in doctor name when the profile is unavailable.
+      });
+
+    return () => controller.abort();
+  }, [open, doctorIdForProfile]);
+
   const patientName = appointment?.patient?.name ?? 'Patient';
   const hasExisting = Boolean(appointment?.prescription);
   const contactLine = [appointment?.patient?.email, appointment?.patient?.phone]
     .filter(Boolean)
     .join(' · ');
+
+  function handleDownloadPdf() {
+    if (!appointment) return;
+    const trimmedPrescription = prescription.trim();
+    if (!trimmedPrescription) {
+      setError('Write a prescription before downloading the PDF.');
+      return;
+    }
+
+    downloadPrescriptionPdf({
+      appointmentId: appointment._id,
+      date: appointment.date,
+      timeSlot: appointment.timeSlot,
+      mode: appointment.mode,
+      patient: {
+        name: patientName,
+        email: appointment.patient?.email ?? null,
+        phone: appointment.patient?.phone ?? null,
+      },
+      doctor: {
+        name: doctorProfile?.name ?? fallbackDoctorName ?? 'Consulting Doctor',
+        registrationNumber: doctorProfile?.registrationNumber ?? null,
+        department: doctorProfile?.department ?? null,
+        clinicAffiliation: doctorProfile?.clinicAffiliation ?? null,
+      },
+      symptoms: appointment.symptoms ?? null,
+      prescription: trimmedPrescription,
+      consultationNotes: notes.trim() || null,
+      issuedAt: appointment.updatedAt ?? appointment.createdAt ?? new Date().toISOString(),
+    });
+
+    const safeId = appointment._id.replace(/[^A-Za-z0-9_-]/g, '') || 'visit';
+    toast.success('Prescription PDF downloaded', {
+      description: `${patientName} · ${formatSlotDate(appointment.date)} · darul-shifa-prescription-${safeId}.pdf`,
+    });
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -205,7 +281,16 @@ export function PrescriptionNotesDialog({
               </p>
             )}
 
-            <DialogFooter>
+            <DialogFooter className="sm:flex-wrap">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={submitting || prescription.trim().length === 0}
+                onClick={handleDownloadPdf}
+              >
+                <Download className="size-4" aria-hidden="true" />
+                Download PDF
+              </Button>
               <Button
                 type="button"
                 variant="outline"
